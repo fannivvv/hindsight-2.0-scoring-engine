@@ -1,0 +1,16 @@
+{
+  "name": "hindsight-scoring-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "export-hindsight": "tsx scripts/export-hindsight.ts",
+    "run-test": "tsx scripts/run-test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

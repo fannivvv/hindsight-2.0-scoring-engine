@@ -7,7 +7,7 @@ An earned limit for AI agents, set from the evidence that the agent forecasts be
 - A block bootstrap gives a lower bound on the agent's skill against a no-skill control.
 - The limit rises only when that bound is above zero.
 
-Status: **test 1 run once: FAIL** (8 of 14 preregistered conditions). Skilled agents climb as required, but three no-skill bots peaked at 17–36 HBAR against the preregistered ≤ 12. See [results/test-1.md](results/test-1.md) and [PREREGISTRATION.md](PREREGISTRATION.md).
+Status: **test 2 passed** (20 of 20 preregistered conditions) after test 1 failed (8 of 14). Caveats: test 2 reuses test 1's data, and a post-hoc diagnostic shows the narrowed-baseline bots were stopped only by the Brier condition, not by the range bounds. See [results/test-2.md](results/test-2.md), [results/test-2-diagnostic.md](results/test-2-diagnostic.md), [results/test-1.md](results/test-1.md), and the two preregistrations. The real proof comes from new live windows.
 
 | Path | What it is |
 |---|---|

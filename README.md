@@ -7,7 +7,7 @@ An earned limit for AI agents, set from the evidence that the agent forecasts be
 - A block bootstrap gives a lower bound on the agent's skill against a no-skill control.
 - The limit rises only when that bound is above zero.
 
-Status: **test 2 passed** (20 of 20 preregistered conditions) after test 1 failed (8 of 14). Caveats: test 2 reuses test 1's data, and a post-hoc diagnostic shows the narrowed-baseline bots were stopped only by the Brier condition, not by the range bounds. See [results/test-2.md](results/test-2.md), [results/test-2-diagnostic.md](results/test-2-diagnostic.md), [results/test-1.md](results/test-1.md), and the two preregistrations. The real proof comes from new live windows.
+Status: **test 3 passed** (28 of 28 preregistered conditions), after test 1 failed and test 2 passed with a weak spot. Caveats: (1) the narrow-0.7 + base-rate attacker did get through the gate in 5 evaluations, but its bound was barely above zero, so it rose only to 10.007 / 10.036 HBAR (bar: ≤ 12); (2) the moderate skilled agent only just passes (peaks 21.8 / 16.5); (3) all three tests reuse the same data. The real proof comes from new live windows. See [results/test-3.md](results/test-3.md) and the earlier results and preregistrations.
 
 | Path | What it is |
 |---|---|

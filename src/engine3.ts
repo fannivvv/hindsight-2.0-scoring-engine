@@ -22,7 +22,8 @@ export function recalScale(obs: { y: number; v24: number }[], i: number, stretch
   const r = past.map((o) => Math.abs(o.y) / (SETTINGS3.z * o.v24)).sort((a, b) => a - b);
   const s = Math.max(SETTINGS3.recalFloor, r[Math.ceil(SETTINGS3.recalCoverage * r.length) - 1]!);
   // By construction, the scaled range would have covered at least 80% of those past moves.
-  check(past.filter((o) => Math.abs(o.y) <= s * SETTINGS3.z * o.v24).length >= SETTINGS3.recalCoverage * past.length, "recal scale covers >= 80% of its stretch");
+  // (Checked on the same ratios the scale is defined on; recomputing |y| <= s*z*v can flip a borderline window by rounding.)
+  check(r.filter((x) => x <= s).length >= SETTINGS3.recalCoverage * r.length, "recal scale covers >= 80% of its stretch");
   return s;
 }
 

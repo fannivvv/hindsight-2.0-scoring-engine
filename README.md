@@ -7,7 +7,7 @@ An earned limit for AI agents, set from the evidence that the agent forecasts be
 - A block bootstrap gives a lower bound on the agent's skill against a no-skill control.
 - The limit rises only when that bound is above zero.
 
-Status: **test 3 passed** (28 of 28 preregistered conditions), after test 1 failed and test 2 passed with a weak spot. Caveats: (1) the narrow-0.7 + base-rate attacker did get through the gate in 5 evaluations, but its bound was barely above zero, so it rose only to 10.007 / 10.036 HBAR (bar: ≤ 12); (2) the moderate skilled agent only just passes (peaks 21.8 / 16.5); (3) all three tests reuse the same data. The real proof comes from new live windows. See [results/test-3.md](results/test-3.md) and the earlier results and preregistrations.
+Status: tests 3 and 5 **passed** (28 of 28 each). Test 5 ran the frozen test 3 engine on 2,980 fresh mainnet price windows (6 Nov – 4 Dec and 11–13 Dec 2026) never used before: no no-skill bot rose above 10, and skilled synthetic agents climbed (strong 500, moderate 352 / 379). Test 5 tests the rule only (no real-agent forecasts exist for those periods). Test 1 failed (8 of 14); test 2 passed with a weak spot found post hoc. **Test 4 (live windows, real agents) is preregistered and not started.** See [results/](results/) and the preregistrations.
 
 | Path | What it is |
 |---|---|

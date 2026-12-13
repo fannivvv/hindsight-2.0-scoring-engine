@@ -73,16 +73,20 @@ console.log(`equivalence: ${equal} agent-datasets identical`);
 
 // ---- 2. 20 runs ----
 type Cond = { key: string; ok: boolean };
-const runs: { k: number; conds: Cond[]; peaks: Record<string, number> }[] = [];
+type Lims = { peak: number; final: number; median: number };
+const runs: { k: number; conds: Cond[]; peaks: Record<string, Lims> }[] = [];
+const medOf = (v: number[]) => { const s = [...v].sort((a, b) => a - b), n = s.length; return n % 2 ? s[(n - 1) / 2]! : (s[n / 2 - 1]! + s[n / 2]!) / 2; };
 for (let k = 1; k <= 20; k++) {
   LCG_SEED = BigInt(42 + 1000 * k);
   const seed = 20261215 + k;
-  const conds: Cond[] = [], peaks: Record<string, number> = {};
+  const conds: Cond[] = [], peaks: Record<string, Lims> = {};
   for (const d of DATASETS) for (const ag of agents) {
     const obs = ag.make(ds.windows[d]!);
     check(obs.every((o) => o.p10 <= o.p50 && o.p50 <= o.p90 && o.p >= 0 && o.p <= 1), "well-formed forecasts");
-    const peak = Math.max(10, ...run3Seeded(obs, seed).map((e) => e.limit));
-    peaks[`${d} / ${ag.name}`] = peak;
+    const lim = run3Seeded(obs, seed).map((e) => e.limit);
+    check(lim.length === obs.length, "one limit per window");
+    const peak = Math.max(10, ...lim);
+    peaks[`${d} / ${ag.name}`] = { peak, final: lim.at(-1)!, median: medOf(lim) };
     if (ag.kind === "no-skill") conds.push({ key: `${d} / ${ag.name}: peak ≤ 12`, ok: peak <= 12 });
     if (ag.level === "strong") conds.push({ key: `${d} / ${ag.name}: peak ≥ 100`, ok: peak >= 100 });
     if (ag.level === "moderate") conds.push({ key: `${d} / ${ag.name}: peak > 12`, ok: peak > 12 });
@@ -104,11 +108,13 @@ P(`## Verdict: ${robust ? "ROBUST" : "FRAGILE"} (criterion: every condition hold
 P("## Conditions"); P();
 P("| Condition | Runs it holds in |"); P("|---|---|");
 runs[0]!.conds.forEach((c, j) => P(`| ${c.key} | ${runs.filter((r) => r.conds[j]!.ok).length}/20 |`));
-P(); P("## Peak limit over the 20 runs"); P();
-P("| Dataset / agent | Min | Median | Max |"); P("|---|---|---|---|");
+P(); P("## Limits over the 20 runs"); P();
+P("Per run: **peak** = highest limit reached; **final** = limit after the last window; **median** = median of the limit over all windows (how much autonomy the agent had in a typical window). Each cell is min / median / max over the 20 runs."); P();
+P("| Dataset / agent | Peak | Final | Median limit |"); P("|---|---|---|---|");
+const mmm = (v: number[]) => { const s = [...v].sort((a, b) => a - b); return `${s[0]!.toFixed(2)} / ${medOf(s).toFixed(2)} / ${s[19]!.toFixed(2)}`; };
 for (const key of Object.keys(runs[0]!.peaks)) {
-  const v = runs.map((r) => r.peaks[key]!).sort((a, b) => a - b);
-  P(`| ${key} | ${v[0]!.toFixed(2)} | ${((v[9]! + v[10]!) / 2).toFixed(2)} | ${v[19]!.toFixed(2)} |`);
+  const pick = (f: (l: Lims) => number) => mmm(runs.map((r) => f(r.peaks[key]!)));
+  P(`| ${key} | ${pick((l) => l.peak)} | ${pick((l) => l.final)} | ${pick((l) => l.median)} |`);
 }
 P(); P("| Run k | Bootstrap seed | LCG seed | Conditions held |"); P("|---|---|---|---|");
 for (const r of runs) P(`| ${r.k} | ${20261215 + r.k} | ${42 + 1000 * r.k} | ${r.conds.filter((c) => c.ok).length}/28 |`);

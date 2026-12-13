@@ -41,6 +41,7 @@ const msgs = await readTopic();
 console.log(`messages read: ${msgs.length}`);
 const firstTs = msgs.map((m) => m.ts).sort((a, b) => Number(a) - Number(b))[0];
 console.log(`first message on the topic: ${firstTs} (${new Date(Number(firstTs) * 1000).toISOString()})`);
+const NOT_BEFORE = Date.UTC(2026, 11, 14) / 1000; // 14 Dec 2026 00:00 UTC (AMENDMENT-4.md)
 const forecasts = new Map(msgs.filter((m) => m.body.type === "forecast").map((m) => [m.id, m]));
 const ds: Dataset = { source: `Hedera testnet HCS topic ${TOPIC} (test 4 live run), prompt version ${PROMPT_VERSION}, first message ${firstTs}`, exportedAt: new Date().toISOString(), promptVersion: PROMPT_VERSION, windows: {} };
 for (const agent of ["opus", "sonnet"]) {
@@ -56,6 +57,8 @@ for (const agent of ["opus", "sonnet"]) {
       p10: fc.p10_pct, p50: fc.p50_pct, p90: fc.p90_pct, pBeatHold: fc.p_beat_hold,
       pinballMean: sc.pinball.mean, brier: sc.brier, insideP10P90: sc.insideP10P90,
     };
+    // AMENDMENT-4.md: every live window must start after 13 Dec 2026, so none overlaps test 5's data (which ends 13 Dec 12:00 UTC).
+    check(sc.windowStartTs >= NOT_BEFORE && sc.windowStartTs + 900 === sc.windowEndTargetTs, `window starts on/after 14 Dec 00:00 UTC (${s.id})`);
     // Recompute every logged score from the logged forecast and outcome.
     check(Math.abs(pinball3(w.p10, w.p50, w.p90, w.actualPct) - w.pinballMean) < 1e-9, `pinball reproduces (${s.id})`);
     check(Math.abs(brier(w.pBeatHold, w.beatHold) - w.brier) < 1e-12, `brier reproduces (${s.id})`);

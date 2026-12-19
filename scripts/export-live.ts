@@ -37,13 +37,29 @@ async function readTopic() {
   return out;
 }
 
-const msgs = await readTopic();
-console.log(`messages read: ${msgs.length}`);
+const read = await readTopic();
+console.log(`messages read: ${read.length}`);
+// ERRATA-4.md: Hindsight's loop can log the same score twice when an HCS submit times out on its side after
+// reaching consensus, then is retried. Keep the earliest of several score messages for the same forecast, but only
+// if they are identical; any difference stops the export.
+const scoreGroups = new Map<string, typeof read>();
+for (const m of read) if (m.body.type === "score") scoreGroups.set(m.body.forecastMessageId, [...(scoreGroups.get(m.body.forecastMessageId) ?? []), m]);
+const dropped = new Set<string>();
+for (const [fid, g] of scoreGroups) if (g.length > 1) {
+  g.sort((a, b) => Number(a.ts) - Number(b.ts));
+  for (const m of g.slice(1)) {
+    check(JSON.stringify(m.body) === JSON.stringify(g[0]!.body), `duplicate scores for ${fid} are identical`);
+    dropped.add(m.id);
+    console.log(`identical duplicate score dropped: ${m.id} (kept ${g[0]!.id}, forecast ${fid})`);
+  }
+}
+const msgs = read.filter((m) => !dropped.has(m.id));
+check(msgs.length === read.length - dropped.size, "only duplicates dropped");
 const firstTs = msgs.map((m) => m.ts).sort((a, b) => Number(a) - Number(b))[0];
 console.log(`first message on the topic: ${firstTs} (${new Date(Number(firstTs) * 1000).toISOString()})`);
 const NOT_BEFORE = Date.UTC(2026, 11, 14) / 1000; // 14 Dec 2026 00:00 UTC (AMENDMENT-4.md)
 const forecasts = new Map(msgs.filter((m) => m.body.type === "forecast").map((m) => [m.id, m]));
-const ds: Dataset = { source: `Hedera testnet HCS topic ${TOPIC} (test 4 live run), prompt version ${PROMPT_VERSION}, first message ${firstTs}`, exportedAt: new Date().toISOString(), promptVersion: PROMPT_VERSION, windows: {} };
+const ds: Dataset = { source: `Hedera testnet HCS topic ${TOPIC} (test 4 live run), prompt version ${PROMPT_VERSION}, first message ${firstTs}; identical duplicate score messages dropped: ${dropped.size} (ERRATA-4.md)`, exportedAt: new Date().toISOString(), promptVersion: PROMPT_VERSION, windows: {} };
 for (const agent of ["opus", "sonnet"]) {
   const rows: Window[] = [];
   for (const s of msgs.filter((m) => m.body.type === "score" && m.body.agent === agent)) {
